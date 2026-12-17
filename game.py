@@ -16,7 +16,7 @@ class Monster:
         )
 
 # ASCII-kunst for ulike monstre
-bat_art = '''
+bat_art = r'''
 ___________________               ___________________
 ~-.             \\  |\\___/|  //              .-~
  ~-.           \\ / o o \\ /           .-~
@@ -30,7 +30,7 @@ ___________________               ___________________
                V         V
 '''
 
-dragon_art = '''
+dragon_art = r'''
                    __====-_  _-====___
          _--^^^#####//      \\#####^^^--_
       _-^##########// (    ) \\##########^-_
@@ -44,7 +44,7 @@ _#/|##########/\\######(   /   \\   )######/\\##########|\\#_
 |/  |/  |/  |/  |/  |/  |/  |/  |/  |/  |/  |/  |/  |/  |/
 '''
 
-skeleton_art = '''
+skeleton_art = r'''
   _____
 /     \\
 |       |
@@ -57,7 +57,7 @@ __| |__
 |___| |___|
 '''
 
-goblin_art = '''
+goblin_art = r'''
  ,     ,     
  |\\.\\\\ //|     
  ) _     _ (   
@@ -69,7 +69,7 @@ goblin_art = '''
     `-------'    
 '''
 
-vampire_art = '''
+vampire_art = r'''
                /######\\
              /##########\\
             /   \\###/    \\
@@ -93,7 +93,7 @@ vampire_art = '''
 /###################/####################\\
 '''
 
-fighter_art = """
+fighter_art = r"""
       ,  /\\  .
      //`-||-'\\\\
     (| -=||=- |)
@@ -107,7 +107,7 @@ fighter_art = """
     hjm  ()
 """
 
-mage_art = """
+mage_art = r"""
                  *
            *   *
          *    \\* / *
@@ -168,14 +168,26 @@ player_dmg = 100
 alt_dmg = 0
 monsters_defeated = 0
 
+def read_nonnegative_int(prompt):
+    while True:
+        raw = input(prompt)
+        try:
+            value = int(raw)
+        except ValueError:
+            value = -1
+        if value >= 0:
+            return value
+        print("Skriv inn et heltall fra 0 og oppover.")
+
+
 # Funksjon for å lage en spiller
 def create_player():
     global player_hp
     global player_dmg
     global alt_dmg
     player_name = input("Hva er navnet ditt? ")
-    stre = int(input("Hvor mange push-ups kan du ta på en time? "))
-    mag = int(input("Hvor mange bøker har du lest? "))
+    stre = read_nonnegative_int("Hvor mange push-ups kan du ta på en time? ")
+    mag = read_nonnegative_int("Hvor mange bøker har du lest? ")
 
     player_hp = 30 + stre + 100
     player_dmg = stre + 100
@@ -200,15 +212,16 @@ def fight():
     while player_hp > 0:
         encounter = random.choice(monster_manual)
         encounter.present_monster()
-        while encounter.hp > 0 and player_hp > 0:
+        monster_hp = encounter.hp
+        while monster_hp > 0 and player_hp > 0:
             player_hp -= encounter.dmg
             print(
                 f"Monsteret angrep deg for {encounter.dmg} skade. Du har {max(player_hp, 0)} HP igjen."
             )
             input("Angrip tilbake! (Trykk på en tast)")
-            encounter.hp -= player_dmg
-            print(f"Monsteret har {max(encounter.hp, 0)} HP igjen.")
-            if encounter.hp <= 0:
+            monster_hp -= player_dmg
+            print(f"Monsteret har {max(monster_hp, 0)} HP igjen.")
+            if monster_hp <= 0:
                 print("Gratulerer, du har beseiret monsteret!")
                 monsters_defeated += 1
                 # Vis en tilfeldig morsom melding
@@ -234,6 +247,13 @@ def fight():
                 print(f"Du beseiret totalt {monsters_defeated} monstre! Takk for at du spilte!")
                 break
 
-# Start spillet
-create_player()
-fight()
+def main():
+    try:
+        create_player()
+        fight()
+    except (EOFError, KeyboardInterrupt):
+        print("\nSpillet er avsluttet.")
+
+
+if __name__ == "__main__":
+    main()
